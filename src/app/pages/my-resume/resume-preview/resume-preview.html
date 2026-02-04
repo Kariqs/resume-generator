@@ -1,0 +1,173 @@
+<div class="preview-container">
+
+    <!-- Header -->
+    <div class="preview-header">
+        <div>
+            <h1 class="preview-title">Resume Preview</h1>
+            <p class="preview-subtitle">Review and download your resume</p>
+        </div>
+        <div class="preview-actions">
+            <button (click)="onBack()" class="btn-back">
+                Back
+            </button>
+            <button (click)="downloadPDF()" [disabled]="isGeneratingPDF" class="btn-download"
+                [class.btn-loading]="isGeneratingPDF">
+                @if (isGeneratingPDF) {
+                <span>Generating PDF...</span>
+                } @else {
+                <span>Download PDF</span>
+                }
+            </button>
+        </div>
+    </div>
+
+    @if (isLoadingResume) {
+    <div class="text-center py-12 text-gray-500 text-sm sm:text-base">
+        Loading your resumes...
+    </div>
+    }
+
+    @if (!isLoadingResume && resume) {
+    <!-- Resume Card - Scrollable on mobile -->
+    <div class="resume-card">
+
+        <!-- Fixed-width resume content - Always 210mm wide for consistent PDF -->
+        <div #resumeContent class="resume-content">
+
+            <!-- Header Section -->
+            <div class="resume-header">
+                <h1 class="resume-name">{{ resume.extractedContent.personalInfo.fullName }}</h1>
+
+                <div class="contact-info">
+                    @if (resume.extractedContent.personalInfo.email) {
+                    <span class="contact-item">{{ resume.extractedContent.personalInfo.email }}</span>
+                    }
+                    @if (resume.extractedContent.personalInfo.phone) {
+                    <span class="contact-separator">•</span>
+                    <span class="contact-item">{{ resume.extractedContent.personalInfo.phone }}</span>
+                    }
+                    @if (resume.extractedContent.personalInfo.location) {
+                    <span class="contact-separator">•</span>
+                    <span class="contact-item">{{ resume.extractedContent.personalInfo.location }}</span>
+                    }
+                </div>
+
+                @if (resume.extractedContent.personalInfo.linkedin || resume.extractedContent.personalInfo.github ||
+                resume.extractedContent.personalInfo.portfolio) {
+                <div class="links-info">
+                    @if (resume.extractedContent.personalInfo.linkedin) {
+                    <a [href]="'https://' + resume.extractedContent.personalInfo.linkedin" target="_blank"
+                        class="link-item">
+                        {{ resume.extractedContent.personalInfo.linkedin }}
+                    </a>
+                    }
+                    @if (resume.extractedContent.personalInfo.github) {
+                    @if (resume.extractedContent.personalInfo.linkedin) {
+                    <span class="contact-separator">•</span>
+                    }
+                    <a [href]="'https://' + resume.extractedContent.personalInfo.github" target="_blank"
+                        class="link-item">
+                        {{ resume.extractedContent.personalInfo.github }}
+                    </a>
+                    }
+                    @if (resume.extractedContent.personalInfo.portfolio) {
+                    @if (resume.extractedContent.personalInfo.linkedin || resume.extractedContent.personalInfo.github) {
+                    <span class="contact-separator">•</span>
+                    }
+                    <a [href]="'https://' + resume.extractedContent.personalInfo.portfolio" target="_blank"
+                        class="link-item">
+                        {{ resume.extractedContent.personalInfo.portfolio }}
+                    </a>
+                    }
+                </div>
+                }
+            </div>
+
+            <!-- Professional Summary -->
+            @if (resume.extractedContent.professionalSummary) {
+            <div class="resume-section">
+                <h2 class="section-title">PROFESSIONAL SUMMARY</h2>
+                <p class="summary-text">{{ resume.extractedContent.professionalSummary }}</p>
+            </div>
+            }
+
+            <!-- Work Experience -->
+            @if (resume.extractedContent.experience && resume.extractedContent.experience.length > 0) {
+            <div class="resume-section">
+                <h2 class="section-title">WORK EXPERIENCE</h2>
+
+                @for (exp of resume.extractedContent.experience; track $index) {
+                <div class="experience-item">
+                    <div class="experience-header">
+                        <div class="experience-left">
+                            <h3 class="job-position">{{ exp.position }}</h3>
+                            <p class="company-name">
+                                {{ exp.company }}@if (exp.location) {<span class="location"> • {{ exp.location
+                                    }}</span>}
+                            </p>
+                        </div>
+                        <div class="experience-right">
+                            <p class="date-range">{{ exp.startDate }} - {{ exp.endDate }}</p>
+                        </div>
+                    </div>
+
+                    @if (exp.description && exp.description.length > 0) {
+                    <ul class="description-list">
+                        @for (desc of exp.description; track $index) {
+                        <li class="description-item">{{ desc }}</li>
+                        }
+                    </ul>
+                    }
+                </div>
+                }
+            </div>
+            }
+
+            <!-- Education -->
+            @if (resume.extractedContent.education && resume.extractedContent.education.length > 0) {
+            <div class="resume-section">
+                <h2 class="section-title">EDUCATION</h2>
+
+                @for (edu of resume.extractedContent.education; track $index) {
+                <div class="education-item">
+                    <div class="education-header">
+                        <div class="education-left">
+                            <h3 class="degree-title">
+                                {{ edu.degree }}@if (edu.field) {<span class="field-name"> in {{ edu.field }}</span>}
+                            </h3>
+                            <p class="institution-name">
+                                {{ edu.institution }}@if (edu.location) {<span class="location"> • {{ edu.location
+                                    }}</span>}
+                            </p>
+                        </div>
+                        <div class="education-right">
+                            <p class="date-range">
+                                @if (edu.startYear) {
+                                {{ edu.startYear }} -
+                                }
+                                {{ edu.endYear }}
+                            </p>
+                        </div>
+                    </div>
+
+                    @if (edu.description) {
+                    <p class="education-description">{{ edu.description }}</p>
+                    }
+                </div>
+                }
+            </div>
+            }
+
+            <!-- Skills -->
+            @if (resume.extractedContent.skills && resume.extractedContent.skills.length > 0) {
+            <div class="resume-section">
+                <h2 class="section-title">SKILLS</h2>
+                <p class="skills-text">{{ resume.extractedContent.skills.join(', ') }}</p>
+            </div>
+            }
+
+        </div>
+    </div>
+    }
+
+</div>
