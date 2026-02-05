@@ -23,6 +23,15 @@ export class ResumeService {
     private errorHandler: ErrorHandlerService,
   ) {}
 
+  createResume(payload: Resume): Observable<{ message: string; resumeId: string }> {
+    return this.http
+      .post<{
+        message: string;
+        resumeId: string;
+      }>(`${environment.apiUrl}/api/resumes/save-resume`, payload)
+      .pipe(catchError((error) => this.errorHandler.handleError(error)));
+  }
+
   getResumesByUserId(): Observable<GetResumesResponse> {
     return this.http
       .get<GetResumesResponse>(`${environment.apiUrl}/api/resumes/get-resumes`)
